@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Acesso ao Servidor</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    body {
+      background-color: #000000;
+      color: #00ff00;
+      font-family: 'Share Tech Mono', monospace;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    input, button {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 18px;
+      padding: 10px;
+      margin-top: 15px;
+      border: 2px solid #00ff00;
+      background-color: #001100;
+      color: #00ff00;
+      text-shadow: 0 0 5px #00ff00;
+    }
+
+    button:hover {
+      background-color: #00ff00;
+      color: #001100;
+      cursor: pointer;
+    }
+
+    .pulsating {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { filter: drop-shadow(0 0 0px #00ff00); }
+      50% { filter: drop-shadow(0 0 10px #00ff00); }
+      100% { filter: drop-shadow(0 0 0px #00ff00); }
+    }
+
+    .pulsating-orange {
+      animation: pulseOrange 1.5s infinite;
+    }
+
+    @keyframes pulseOrange {
+      0% { filter: drop-shadow(0 0 0px orange); }
+      50% { filter: drop-shadow(0 0 10px orange); }
+      100% { filter: drop-shadow(0 0 0px orange); }
+    }
+
+    #error-message, #wallet-error {
+      color: red;
+      margin-top: 10px;
+      display: none;
+    }
+
+    #progress-bar-container {
+      width: 80%;
+      background-color: #002200;
+      border: 2px solid #00ff00;
+      margin-top: 30px;
+      height: 30px;
+    }
+
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00ff00, #33ff33, #00ff00);
+      animation: shimmer 2s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    #terminal, #terminal-crypto {
+      background-color: #001100;
+      margin-top: 20px;
+      padding: 20px;
+      width: 90%;
+      height: 70vh;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      box-shadow: inset 0 0 20px #00ff00;
+    }
+
+    #final-message {
+      font-size: 24px;
+      margin-top: 20px;
+      color: #33ff33;
+      text-shadow: 0 0 10px #33ff33;
+    }
+
+    #extract-button {
+      margin-top: 20px;
+      border: 2px solid #00ff00;
+      background-color: #001100;
+      color: #00ff00;
+      font-size: 18px;
+      padding: 10px 20px;
+      animation: pulse 1.5s infinite;
+      display: none;
+    }
+
+    img.logo {
+      margin-bottom: 20px;
+      max-width: 300px;
+      height: auto;
+    }
+
+    #nuclear-progress-bar-container {
+      width: 80%;
+      height: 35px;
+      background-color: #003300;
+      border: 3px solid #ffff00; 
+      box-shadow: 0 0 15px 5px #ffff00 inset, 0 0 20px 5px #00ff00;
+      margin: 20px auto 0;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #nuclear-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00ff00, #ffff00, #ffcc00, #00ff00);
+      box-shadow: 0 0 20px #00ff00, 0 0 40px #ffff00, 0 0 60px #ffcc00;
+      transition: width 0.1s linear;
+    }
+  </style>
+</head>
+<body>
+  <div id="login-screen" class="screen active">
+    <img src="Imagens/logo_blackops-vetorizada.png" class="logo pulsating" />
+    <h1>🔐 Acesso ao Servidor</h1>
+    <input type="text" id="username" placeholder="Usuário administrador" />
+    <input type="password" id="password" placeholder="Senha" />
+    <button id="login-button">Acessar Servidor</button>
+    <div id="error-message">Usuário ou senha incorretos</div>
+  </div>
+
+  <div id="download-screen" class="screen">
+    <h2>ACESSANDO O SERVIDOR CRIPTOGRAFADO</h2>
+    <div id="progress-bar-container">
+      <div id="progress-bar"></div>
+    </div>
+    <div id="progress-text">0%</div>
+    <div id="terminal"></div>
+  </div>
+
+  <div id="wallet-screen" class="screen">
+    <img src="Imagens/logo_bitcoin.png" class="logo pulsating-orange" />
+    <h2>🔑 AUTENTICAÇÃO DA CARTEIRA BITCOIN 🔑</h2>
+    <input type="text" id="wallet-code" placeholder="Código da carteira" />
+    <input type="password" id="wallet-pass" placeholder="Senha da carteira" />
+    <button id="wallet-button">Verificar Carteira</button>
+    <div id="wallet-error">CARTEIRA INVÁLIDA ou SENHA INCORRETA</div>
+  </div>
+
+  <div id="crypto-screen" class="screen">
+    <h2>⚠️ INICIANDO BUSCA EM CARTEIRA DE CRIPTOMOEDAS ⚠️</h2>
+    <div id="terminal-crypto"></div>
+    <div id="final-message" hidden>💰 VALOR TOTAL ENCONTRADO: 5.000.000.000 USD 💰</div>
+    <button id="extract-button">EXTRAIR TODO O SALDO DA CARTEIRA</button>
+  </div>
+
+  <div id="extracting-screen" class="screen">
+    <h2>💥 EXTRAINDO SALDO DA CARTEIRA 💥</h2>
+    <div id="nuclear-progress-bar-container">
+      <div id="nuclear-progress-bar"></div>
+    </div>
+    <div id="nuclear-progress-text">0%</div>
+    <div id="extracted-message" style="margin-top:20px; font-size:24px; color:#ffcc00; text-shadow: 0 0 15px #ffcc00;" hidden>
+      SALDO DE CARTEIRA EXTRAÍDO!
+    </div>
+  </div>
+
+  <script>
+    const loginBtn = document.getElementById('login-button');
+    const errorMsg = document.getElementById('error-message');
+    const walletBtn = document.getElementById('wallet-button');
+    const walletError = document.getElementById('wallet-error');
+    const extractBtn = document.getElementById('extract-button');
+
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const walletCodeInput = document.getElementById('wallet-code');
+    const walletPassInput = document.getElementById('wallet-pass');
+
+    const screens = {
+      login: document.getElementById('login-screen'),
+      download: document.getElementById('download-screen'),
+      wallet: document.getElementById('wallet-screen'),
+      crypto: document.getElementById('crypto-screen'),
+      extracting: document.getElementById('extracting-screen'),
+    };
+
+    const hackerLines = [
+      "init_exploit('0x4f3a2d9c', TRUE, { retries: 5, timeout: 3000, log: '/var/log/exploit.log', stealth_mode: TRUE, payload: 'crypto_miner_v2' });",
+      "buffer_overflow_attack(target='192.168.1.101', port=443, payload_size=8192, stealth_mode=TRUE, retry_interval=5000, enc_payload='AES256-CBC');",
+      "decrypt_ciphertext(ciphertext='a3f4c9e2b1f7d6c9e8a1b4c3d2e7f', key_length=256, mode='AES-GCM', iv='0x1a2b3c4d5e6f', auth_tag='0xdeadbeefcafebabe');",
+      "ssh_bruteforce('192.168.1.42', user_list=['root','admin','crypto_user'], timeout=5000, max_attempts=5000, use_proxy=TRUE, log_attempts='/tmp/ssh_log.log');",
+      "inject_shellcode(file_path='/tmp/.payload', exec_path='/bin/sh', memory_location='0x7fffdeadbeef', permissions='rwx', persistence=TRUE, obfuscation=TRUE);",
+      "tcp_syn_flood(target_ip='10.0.0.5', duration=120000, packet_size=2048, threads=16, random_source=TRUE, evasion='random_ports');",
+      "bypass_firewall(ruleset='iptables', mode='stealth', log_traffic=FALSE, retries=5, timeout=4000, adaptive=true);",
+      "rootkit_install(module_path='/usr/lib/modules/hidden.ko', stealth_level=10, persistence=TRUE, install_time='03:00AM', obfuscate_logs=TRUE);",
+      "exploit_zero_day(vulnerability='CVE-2024-12345', patch_bypass=TRUE, memory_corruption=TRUE, privilege_escalation=TRUE, target_process='cryptod');",
+      "scan_ports(range='1-65535', speed='ultra', stealth_mode=TRUE, output_format='json', timeout_per_port=100, randomize_scan=TRUE);",
+      "crack_hash(hash='5f4dcc3b5aa765d61d8327deb882cf99', method='rainbow-table', table_path='/opt/rainbow/tables', max_runtime=7200, threads=32);",
+      "disable_security_modules(modules=['selinux','apparmor'], temp_disable=FALSE, log_changes=TRUE, revert_on_fail=TRUE, notify_admin=FALSE);",
+      "spoof_mac_address(mac='00:1B:44:11:3A:B7', interface='eth0', persist_after_reboot=TRUE, randomize_interval=1800, log_activity=FALSE);",
+      "redirect_traffic(source_ip='10.0.0.5', dest_ip='proxy.local', dest_port=8080, protocol='tcp', use_ssl=TRUE, ssl_cert='/tmp/fake_cert.pem');",
+      "privilege_escalation(user='admin', exploit='kernel_bug', payload='/tmp/escalate.bin', log_output=TRUE, stealth=TRUE);",
+      "dump_memory(region='0x1000-0x9FFF', output_file='/tmp/memdump.bin', compression='gzip', encryption='AES-256', exclude_kernel=TRUE);",
+      "establish_backdoor(port=31337, protocol='tcp', bind_shell=TRUE, max_connections=10, stealth_mode=TRUE, encrypt_traffic=TRUE);",
+      "log_keystrokes(output_file='/var/log/.keylog', buffer_size=8192, flush_interval=500, encrypt_logs=TRUE, hide_process=TRUE);",
+      "patch_system_files(files=['/etc/passwd', '/etc/shadow'], backup=TRUE, patch_version='v1.2.3', revert_on_error=TRUE, obfuscate_changes=TRUE);",
+      "activate_proxy_chain(proxies=['proxy1:8080','proxy2:3128','proxy3:1080'], randomize_order=TRUE, max_retries=5, retry_delay=1000);",
+      "exfiltrate_data(destination='192.168.0.2:9000', encryption='AES256', protocol='UDP', max_bandwidth='2MB/s', compress=TRUE);",
+      "modify_firewall_rules(action='allow', port=22, source='0.0.0.0/0', log_traffic=FALSE, temporary=TRUE, stealth=TRUE);",
+      "scan_network(subnet='192.168.1.0/24', timeout=20000, max_threads=40, stealth_mode=TRUE, output='/tmp/scan_results.json', obfuscate_ips=TRUE);",
+      "dump_registry_keys(path='HKLM\\Software\\Microsoft', recursive=TRUE, export_format='xml', compress=TRUE, encrypt_output=TRUE);",
+      "inject_sql(query='SELECT * FROM wallets WHERE balance > 1000', delay=100, obfuscate=TRUE, output='console', timeout=5000);",
+      "start_keylogger(duration=7200, output_file='/tmp/keylog.log', hide_process=TRUE, encrypt_output=TRUE, exclude_ctrl_keys=TRUE);",
+      "disable_antivirus(process_name='avp.exe', method='inject', timeout=10000, revert_on_crash=TRUE, stealth=TRUE);",
+      "encrypt_payload(method='xor', key='0xdeadbeefcafebabe', iterations=2048, output='/tmp/payload.enc', compress=TRUE);",
+      "open_reverse_shell(ip='203.0.113.45', port=4444, protocol='tcp', reconnect_attempts=10, stealth=TRUE, encrypted_channel=TRUE);",
+      "remove_logs(paths=['/var/log/auth.log','/var/log/syslog'], backup=TRUE, method='shred', iterations=5, stealth=TRUE);",
+      "spoof_ip_address(ip='172.16.0.15', interface='eth1', persist_after_reboot=FALSE, randomize=TRUE, log_activity=FALSE);",
+      "hook_system_calls(syscalls=['open','read','write','execve'], hook_method='inline', log_calls=TRUE, stealth=TRUE, obfuscate_traces=TRUE);",
+      "monitor_network_traffic(interface='eth0', filter='tcp port 80 or tcp port 443', output='/tmp/netmon.log', compress=TRUE, encrypt_output=TRUE);",
+      "decrypt_ssl_traffic(cert_file='fake_cert.pem', key_file='fake_key.pem', output='/tmp/decrypted_traffic.log', verbose=TRUE);",
+      "bypass_two_factor_authentication(method='token_replay', target_user='admin', max_attempts=20, log_attempts=TRUE);",
+      "extract_passwords(file='/etc/shadow', output='/tmp/passwd_dump.txt', encrypt_output=TRUE, compress=TRUE, exclude_locked=TRUE);",
+      "inject_malware(type='ransomware', target_os='windows10', delivery_method='phishing_email', persistence=TRUE, encrypt_target=TRUE);",
+      "scan_usb_devices(timeout=6000, auto_mount=FALSE, log_events=TRUE, block_unknown=TRUE, notify_admin=FALSE);",
+      "disable_firewall(method='iptables -F', backup_rules=TRUE, notify_admin=FALSE, stealth=TRUE);",
+      "escalate_privileges(user='guest', exploit='dirty_cow', timeout=10000, log_results=TRUE, stealth=TRUE);",
+      "monitor_clipboard(interval=1000, output_file='/tmp/clipboard.log', encrypt_output=TRUE, hide_process=TRUE);",
+      "deploy_botnet_command(command='ddos_attack', targets=['10.0.0.10','10.0.0.11'], duration=120000, stealth=TRUE, max_threads=50);",
+      "scan_for_vulnerabilities(os='linux', version='5.x', scan_type='full', output='/tmp/vuln_scan.json', obfuscate_results=TRUE);",
+      "extract_encryption_keys(output='/tmp/keys.bin', key_format='PEM', encrypt_output=TRUE, compress=TRUE);"
+    ];
+
+    const cryptoLines = [
+      "Estabelecendo conexão segura com o servidor...",
+      "Criptografia de firewall detectada... bypassando camadas...",
+      "Acessando camadas obscuras do blockchain...",
+      "Injetando shellcode remoto...",
+      "Verificando múltiplos nós de rede P2P...",
+      "Interceptando transações em tempo real...",
+      "Decodificando chaves SHA-512...",
+      "Ignorando múltiplas camadas de segurança de carteira...",
+      "Descriptografando backups ocultos...",
+      "Localizando ativos digitais...",
+      "⚠️ Encontrado hash de grande volume!",
+      "Descompactando carteira fria...",
+      "Identificando tokens de alto valor...",
+      "Conexão com pool de mineração secreta ativa...",
+      "Transações ocultas detectadas...",
+      "Extraindo saldo total da carteira...",
+      "Processando contratos inteligentes...",
+      "Buscando tokens não fungíveis (NFTs)...",
+      "Analisando fluxo de criptomoedas...",
+      "Finalizando análise da carteira...",
+      "SALDO ENCONTRADO: 120.000.000 USD - ID: 24511",
+      "SALDO ENCONTRADO: 65.000.000 USD - ID: 51U35",
+      "SALDO ENCONTRADO: 500.000.000 USD - ID: SJ219",
+      "SALDO ENCONTRADO: 75.000.000 USD - ID: DJ183",
+      "SALDO ENCONTRADO: 140.000.000 USD - ID: SK198",
+      "SALDO ENCONTRADO: 1.200.000.000 USD - ID: SK239",
+      "SALDO ENCONTRADO: 200.000.000 USD - ID: 38S2J",
+      "SALDO ENCONTRADO: 800.000.000 USD - ID: 0SK12",
+      "SALDO ENCONTRADO: 900.000.000 USD - ID: KA139",
+      "SALDO ENCONTRADO: 1.000.000.000 USD- ID: 33567"
+    ];
+
+    function handleLogin() {
+      const user = usernameInput.value.trim().toLowerCase();
+      const pass = passwordInput.value.trim();
+
+      if (user === 'admin' && pass === '1234') {
+        errorMsg.style.display = 'none';
+        document.documentElement.requestFullscreen();
+        showScreen('download');
+        startDownload();
+      } else {
+        errorMsg.style.display = 'block';
+      }
+    }
+
+    function handleWalletAccess() {
+      const code = walletCodeInput.value.trim();
+      const pass = walletPassInput.value.trim();
+      if (code === 'teste' && pass === 'teste') {
+        walletError.style.display = 'none';
+        showScreen('crypto');
+        startCryptoSearch();
+      } else {
+        walletError.style.display = 'block';
+      }
+    }
+
+    loginBtn.onclick = handleLogin;
+    walletBtn.onclick = handleWalletAccess;
+
+    usernameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLogin();
+    });
+    passwordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    walletCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleWalletAccess();
+    });
+    walletPassInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleWalletAccess();
+    });
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    function startDownload() {
+      const bar = document.getElementById('progress-bar');
+      const text = document.getElementById('progress-text');
+      const terminal = document.getElementById('terminal');
+
+      let lineIndex = 0;
+      const totalLines = hackerLines.length;
+
+      terminal.textContent = '';
+
+      const interval = setInterval(() => {
+        if (lineIndex < totalLines) {
+          terminal.textContent += hackerLines[lineIndex++] + '\n';
+          terminal.scrollTop = terminal.scrollHeight;
+
+          let progress = Math.round((lineIndex / totalLines) * 100);
+          bar.style.width = progress + '%';
+          text.textContent = progress + '%';
+        } else {
+          clearInterval(interval);
+          setTimeout(() => showScreen('wallet'), 800);
+        }
+      }, 600);
+    }
+
+    function startCryptoSearch() {
+      const terminal = document.getElementById('terminal-crypto');
+      const final = document.getElementById('final-message');
+      terminal.textContent = '';
+      final.hidden = true;
+      extractBtn.style.display = 'none';
+      extractBtn.disabled = false;
+      extractBtn.textContent = "EXTRAIR TODO O SALDO DA CARTEIRA";
+
+      let index = 0;
+
+      const interval = setInterval(() => {
+        if (index < cryptoLines.length) {
+          terminal.textContent += cryptoLines[index++] + '\n';
+          terminal.scrollTop = terminal.scrollHeight;
+        } else {
+          clearInterval(interval);
+          final.hidden = false;
+          extractBtn.style.display = 'inline-block';
+        }
+      }, 700);
+    }
+
+    extractBtn.onclick = () => {
+      showScreen('extracting');
+
+      const bar = document.getElementById('nuclear-progress-bar');
+      const text = document.getElementById('nuclear-progress-text');
+      const message = document.getElementById('extracted-message');
+
+      bar.style.width = '0%';
+      text.textContent = '0%';
+      message.hidden = true;
+
+      let progress = 0;
+      const duration = 5000;
+      const stepTime = 50;
+      const increment = 100 / (duration / stepTime);
+
+      const interval = setInterval(() => {
+        progress += increment;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(interval);
+          message.hidden = false;
+        }
+        bar.style.width = progress + '%';
+        text.textContent = Math.floor(progress) + '%';
+      }, stepTime);
+    };
+  </script>
+</body>
+</html>
